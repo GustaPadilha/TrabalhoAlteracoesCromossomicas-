@@ -15,7 +15,8 @@ void main() {
       await loader.load();
     }
   });
-  testWidgets('All 12 screens render at reference and phone sizes', (
+
+  testWidgets('Study screens render at phone and reference widths', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
@@ -31,33 +32,53 @@ void main() {
         await tester.pumpWidget(
           HelixApp(key: ValueKey('$name-$size'), screen: name),
         );
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 120));
         expect(tester.takeException(), isNull, reason: '$name at $size');
-        for (final button in tester.widgetList<TextButton>(
-          find.byType(TextButton),
-        )) {
-          expect(
-            button.onPressed,
-            isNull,
-            reason: 'Prototype controls have no actions',
-          );
-        }
       }
     }
   });
 
-  testWidgets('Login fields are visual only and buttons do not navigate', (
+  testWidgets('Concept accordion opens and closes with its supplied content', (
     tester,
   ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const HelixApp(screen: 'concepts'));
+    await tester.tap(find.text('O que são cromossomos?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cromossomos são estruturas'), findsOneWidget);
+    await tester.tap(find.text('O que são cromossomos?'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Cromossomos são estruturas'), findsNothing);
+  });
+
+  testWidgets('Flashcard has a topic title and advances after review choice', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(const HelixApp(screen: 'flashcards'));
+    await tester.tap(find.text('O que são cromossomos?'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cartão 1 de 3'), findsOneWidget);
+    await tester.tap(find.text('Não lembrei'));
+    await tester.pumpAndSettle();
+    expect(find.text('Cartão 2 de 3'), findsOneWidget);
+  });
+
+  testWidgets('Login form fields accept user input', (tester) async {
+    tester.view.physicalSize = const Size(393, 852);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const HelixApp(screen: 'login'));
     expect(find.byType(TextField), findsNWidgets(2));
-    for (final field in tester.widgetList<TextField>(find.byType(TextField))) {
-      expect(field.readOnly, isTrue);
-      expect(field.canRequestFocus, isFalse);
-    }
-    await tester.tap(find.text('ENTRAR'));
-    await tester.pump();
-    expect(find.text('LOG IN'), findsOneWidget);
+    await tester.enterText(find.byType(TextField).first, 'aluna@example.com');
+    expect(find.text('aluna@example.com'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

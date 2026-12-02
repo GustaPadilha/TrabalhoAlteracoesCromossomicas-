@@ -242,7 +242,9 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    return InkWell(
+      onTap: () => HelixNav.go(context, 'profile'),
+      child: Semantics(
       label: 'Foto de perfil',
       image: true,
       child: Container(
@@ -262,7 +264,7 @@ class _Avatar extends StatelessWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -272,11 +274,14 @@ class _StaticIcon extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: false,
-    label: label,
-    child: CustomPaint(painter: DesignVectorPainter(vector)),
+  Widget build(BuildContext context) => InkWell(
+    onTap: () => HelixNav.go(context, label == 'Pesquisar' ? 'search' : 'notifications'),
+    child: Semantics(
+      button: true,
+      enabled: true,
+      label: label,
+      child: CustomPaint(painter: DesignVectorPainter(vector)),
+    ),
   );
 }
 
@@ -297,8 +302,15 @@ class _HomeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    enabled: false,
-    child: DecoratedBox(
+    enabled: true,
+    child: InkWell(
+      onTap: () => HelixNav.go(context, switch (title) {
+        'Antes de\ncomeçar' => 'concepts',
+        'Fixando o\nconteúdo' => 'flashcards',
+        'Recursos\nextras' => 'videos',
+        _ => 'alterations',
+      }),
+      child: DecoratedBox(
       decoration: BoxDecoration(
         color: background,
         borderRadius: BorderRadius.circular(5),
@@ -338,7 +350,7 @@ class _HomeCard extends StatelessWidget {
           ),
         ],
       ),
-    ),
+    )),
   );
 }
 
@@ -357,9 +369,16 @@ class _ProfileOption extends StatelessWidget {
   final double iconTop;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => InkWell(
+    onTap: () => HelixNav.go(context, switch (label) {
+      'Gerenciar perfil' => 'manage-profile',
+      'Senha e segurança' => 'security',
+      'Notificações' => 'notifications',
+      _ => 'about',
+    }),
+    child: Semantics(
     button: true,
-    enabled: false,
+    enabled: true,
     child: Stack(
       children: [
         Positioned(
@@ -405,5 +424,5 @@ class _ProfileOption extends StatelessWidget {
         ),
       ],
     ),
-  );
+  ));
 }

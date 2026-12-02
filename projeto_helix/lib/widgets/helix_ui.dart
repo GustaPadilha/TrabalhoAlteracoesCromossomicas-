@@ -110,7 +110,18 @@ class HelixText extends StatelessWidget {
   }
 }
 
-/// Intentionally disabled until the application flow is implemented.
+class HelixNav {
+  static void go(BuildContext context, String screen) => Navigator.of(context)
+      .pushNamed('/$screen');
+  static void back(BuildContext context) {
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      Navigator.of(context).pushNamedAndRemoveUntil('/home', (_) => false);
+    }
+  }
+}
+
 class HelixButton extends StatelessWidget {
   const HelixButton({
     super.key,
@@ -119,6 +130,7 @@ class HelixButton extends StatelessWidget {
     this.foreground = HelixColors.cream,
     this.fontSize = 16,
     this.radius = 15,
+    this.onPressed,
   });
 
   final String label;
@@ -126,11 +138,18 @@ class HelixButton extends StatelessWidget {
   final Color foreground;
   final double fontSize;
   final double radius;
+  final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return TextButton(
-      onPressed: null,
+      onPressed: onPressed ?? () => HelixNav.go(context, switch (label) {
+        'ENTRAR' => ModalRoute.of(context)?.settings.name == '/login' ? 'home' : 'login',
+        'CADASTRAR-SE' => 'register',
+        'SAIR' => 'welcome',
+        'Lembrei' || 'Não lembrei' => 'flashcards',
+        _ => 'home',
+      }),
       style: ButtonStyle(
         backgroundColor: WidgetStatePropertyAll(background),
         foregroundColor: WidgetStatePropertyAll(foreground),
@@ -156,7 +175,12 @@ class HelixBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    return IconButton(
+      tooltip: 'Voltar',
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints.tightFor(width: 24, height: 24),
+      onPressed: () => HelixNav.back(context),
+      icon: Semantics(
       label: 'Voltar',
       button: true,
       enabled: false,
@@ -164,7 +188,7 @@ class HelixBackButton extends StatelessWidget {
         dimension: 24,
         child: CustomPaint(painter: _BackArrowPainter(color)),
       ),
-    );
+    ));
   }
 }
 

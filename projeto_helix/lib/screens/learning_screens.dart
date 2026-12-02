@@ -1,14 +1,22 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/helix_ui.dart';
+import 'content_pages.dart'
+    show helixTopics, studyPrompts, FlashcardProgress, TopicDetailScreen;
 
 /// Static study screens transcribed from the supplied Figma SVG.
 /// Coordinates and text baselines use the original 283 px design width.
-class ConceptsScreen extends StatelessWidget {
+class ConceptsScreen extends StatefulWidget {
   const ConceptsScreen({super.key});
+  @override
+  State<ConceptsScreen> createState() => _ConceptsScreenState();
+}
 
+class _ConceptsScreenState extends State<ConceptsScreen> {
+  int? _expanded;
   @override
   Widget build(BuildContext context) => HelixCanvas(
     height: 680,
@@ -42,57 +50,81 @@ class ConceptsScreen extends StatelessWidget {
         x: 15,
         baseline: 73,
         width: 255,
-        text: 'Explore os conceitos\nessenciais primeiro.',
+        text: 'Conceitos essenciais',
         color: HelixColors.cream,
       ),
-      const Positioned(
-        left: 28,
-        top: 197,
-        width: 228,
-        height: 174,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: HelixColors.mediumBlue,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(16),
-              bottom: Radius.circular(8),
-            ),
-          ),
+      Positioned(
+        left: 16,
+        top: 160,
+        width: 251,
+        height: 505,
+        child: ListView.builder(
+          padding: const EdgeInsets.only(bottom: 12),
+          itemCount: helixTopics.where((t) => t.section == 'Conceitos').length,
+          itemBuilder: (context, index) {
+            final item = helixTopics
+                .where((t) => t.section == 'Conceitos')
+                .elementAt(index);
+            final open = _expanded == index;
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Material(
+                color: HelixColors.blue,
+                borderRadius: BorderRadius.circular(16),
+                child: Column(
+                  children: [
+                    InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () =>
+                          setState(() => _expanded = open ? null : index),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: HelixText(
+                                item.title,
+                                size: 16,
+                                color: HelixColors.cream,
+                              ),
+                            ),
+                            AnimatedRotation(
+                              turns: open ? .5 : 0,
+                              duration: const Duration(milliseconds: 220),
+                              child: const Icon(
+                                Icons.keyboard_arrow_down,
+                                color: HelixColors.cream,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeInOut,
+                      child: open
+                          ? Padding(
+                              padding: const EdgeInsets.fromLTRB(14, 0, 14, 16),
+                              child: HelixText(
+                                item.body,
+                                size: 11,
+                                display: false,
+                                color: HelixColors.cream,
+                              ),
+                            )
+                          : const SizedBox(width: double.infinity),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         ),
       ),
-      const _TextAt(
-        x: 40,
-        baseline: 260.275,
-        width: 209,
-        text:
-            'Lorem ipsum dolor sit amet\n'
-            'consectetur. Lectus mattis vitae a\n'
-            'placerat ornare. Auctor pellentesque\n'
-            'duis laoreet pellentesque porttitor\n'
-            'scelerisque. Pretium non ornare\n'
-            'urna phasellus ut nibh. Adipiscing\n'
-            'hendrerit ac duis dolor molestie nisl\n'
-            'et proin.',
-        color: HelixColors.cream,
-        display: false,
-        size: 11,
-        lineHeight: 14,
-      ),
-      const Positioned(
-        left: 28,
-        top: 197,
-        width: 228,
-        height: 48,
-        child: _ConceptHeading(expanded: true),
-      ),
-      for (final y in [391.0, 459.0, 527.0, 595.0])
-        Positioned(
-          left: y == 595 ? 27 : 28,
-          top: y,
-          width: 228,
-          height: 48,
-          child: const _ConceptHeading(),
-        ),
     ],
   );
 }
@@ -149,47 +181,140 @@ class _ResourcesScreen extends StatelessWidget {
         child: _ResourceTabs(sites: sites),
       ),
       if (sites)
-        for (final y in [195.0, 273.0, 351.0, 429.0])
-          Positioned(
-            left: 16,
-            top: y,
-            width: 252,
-            height: 56,
-            child: const _PatternCard(description: true),
-          )
-      else
-        for (final offset in const [
-          Offset(31, 200),
-          Offset(155, 200),
-          Offset(31, 316),
-          Offset(155, 316),
-          Offset(27, 432),
-          Offset(155, 432),
+        for (final entry in [
+          (
+            180.0,
+            'Cromossomos',
+            'MedlinePlus Genetics',
+            'https://medlineplus.gov/genetics/understanding/basics/chromosome/',
+          ),
+          (
+            237.0,
+            'Síndrome de Down',
+            'Trissomia 21 · Ministério da Saúde',
+            'https://bvsms.saude.gov.br/21-3-dia-mundial-da-sindrome-de-down/',
+          ),
+          (
+            294.0,
+            'Síndrome de Patau',
+            'Trissomia 13 · MedlinePlus',
+            'https://medlineplus.gov/genetics/condition/trisomy-13/',
+          ),
+          (
+            351.0,
+            'Síndrome de Turner',
+            'Monossomia X · MedlinePlus',
+            'https://medlineplus.gov/genetics/condition/turner-syndrome/',
+          ),
+          (
+            408.0,
+            'Síndrome de Klinefelter',
+            '47,XXY · MedlinePlus',
+            'https://medlineplus.gov/genetics/condition/klinefelter-syndrome/',
+          ),
+          (
+            465.0,
+            'Síndrome de Edwards',
+            'Trissomia 18 · MedlinePlus',
+            'https://medlineplus.gov/genetics/condition/trisomy-18/',
+          ),
         ])
           Positioned(
-            left: offset.dx,
-            top: offset.dy,
+            left: 16,
+            top: entry.$1,
+            width: 252,
+            height: 50,
+            child: _ResourceTile(
+              title: entry.$2,
+              description: entry.$3,
+              url: entry.$4,
+              compact: true,
+            ),
+          )
+      else
+        for (final entry in const [
+          (
+            Offset(31, 200),
+            'Cromossomos',
+            'https://www.youtube.com/watch?v=s9HPNwXd9fk',
+          ),
+          (
+            Offset(155, 200),
+            'DNA e genes',
+            'https://www.youtube.com/watch?v=j9B_R6cTA_s',
+          ),
+          (
+            Offset(31, 316),
+            'Trissomia 21',
+            'https://www.youtube.com/watch?v=Hge3ANg2SPg',
+          ),
+          (
+            Offset(155, 316),
+            'Síndrome de Down',
+            'https://www.youtube.com/watch?v=tWfXc6MLrsg',
+          ),
+        ])
+          Positioned(
+            left: entry.$1.dx,
+            top: entry.$1.dy,
             width: 96,
             height: 96,
-            child: const DecoratedBox(
-              decoration: BoxDecoration(
-                color: Color(0xFFD9D9D9),
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
-            ),
+            child: _ResourceTile(title: entry.$2, url: entry.$3),
           ),
     ],
   );
 }
 
-class FlashcardScreen extends StatelessWidget {
-  const FlashcardScreen({super.key});
+class FlashcardScreen extends StatefulWidget {
+  const FlashcardScreen({super.key, this.topic = 'O que são cromossomos?'});
+  final String topic;
+  @override
+  State<FlashcardScreen> createState() => _FlashcardScreenState();
+}
+
+class _FlashcardScreenState extends State<FlashcardScreen> {
+  bool _showAnswer = false;
+  int _cardIndex = 0;
+  void _advance({required bool remembered}) {
+    final prompts = studyPrompts[widget.topic] ?? studyPrompts.values.first;
+    if (remembered) {
+      FlashcardProgress.markRemembered(widget.topic, _cardIndex);
+    } else {
+      FlashcardProgress.markForReview(widget.topic);
+    }
+    if (_cardIndex == prompts.length - 1) {
+      HelixNav.back(context);
+      return;
+    }
+    setState(() {
+      _cardIndex++;
+      _showAnswer = false;
+    });
+  }
 
   @override
   Widget build(BuildContext context) => HelixCanvas(
     children: [
       const _StudyBack(),
-      const _TextAt(x: 54, baseline: 32, width: 200, text: 'Lorem ipsum'),
+      _TextAt(
+        x: 30,
+        baseline: 32,
+        width: 223,
+        text: widget.topic,
+        size: 18,
+        align: TextAlign.center,
+      ),
+      _TextAt(
+        x: 30,
+        baseline: 60,
+        width: 223,
+        text:
+            'Cartão ${_cardIndex + 1} de ${(studyPrompts[widget.topic] ?? studyPrompts.values.first).length}',
+        size: 12,
+        display: false,
+        align: TextAlign.center,
+        color: HelixColors.darkBlue,
+      ),
       Positioned(
         left: 50.56,
         top: 81.491,
@@ -219,51 +344,98 @@ class FlashcardScreen extends StatelessWidget {
         height: 192,
         child: _FlashcardPaper(color: HelixColors.mediumBlue),
       ),
-      const _TextAt(
-        x: 45,
-        baseline: 133,
-        width: 188,
-        text: 'Lorem ipsum nulla\nvitae magna faucibus.',
-        color: Colors.white,
+      Positioned(
+        left: 40,
+        top: 91,
+        width: 192,
+        height: 192,
+        child: GestureDetector(
+          onTap: () => setState(() => _showAnswer = !_showAnswer),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 450),
+            transitionBuilder: (child, animation) => AnimatedBuilder(
+              animation: animation,
+              child: child,
+              builder: (context, child) => Transform(
+                alignment: Alignment.center,
+                transform: Matrix4.rotationY((1 - animation.value) * math.pi),
+                child: child,
+              ),
+            ),
+            child: Container(
+              key: ValueKey(_showAnswer),
+              decoration: BoxDecoration(
+                color: _showAnswer
+                    ? HelixColors.darkBlue
+                    : HelixColors.mediumBlue,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(18),
+              child: HelixText(
+                _showAnswer
+                    ? (studyPrompts[widget.topic] ??
+                              studyPrompts.values.first)[_cardIndex]
+                          .answer
+                    : (studyPrompts[widget.topic] ??
+                              studyPrompts.values.first)[_cardIndex]
+                          .question,
+                size: 17,
+                color: Colors.white,
+                align: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
       ),
-      const Positioned(
-        left: 47,
-        top: 171,
-        width: 16,
-        height: 16,
-        child: CustomPaint(painter: _FlipIconPainter()),
-      ),
-      const _TextAt(
-        x: 68,
-        baseline: 182.3,
-        width: 167,
-        text: 'Toque para ver a resposta.',
-        display: false,
-        size: 12,
-      ),
-      const Positioned(
+      Positioned(
         left: 36,
         top: 312,
         width: 212,
         height: 43,
-        child: HelixButton(label: 'Lembrei', fontSize: 20),
+        child: HelixButton(
+          label: 'Lembrei',
+          fontSize: 20,
+          onPressed: () => _advance(remembered: true),
+        ),
       ),
-      const Positioned(
+      Positioned(
         left: 36,
         top: 374,
         width: 212,
         height: 43,
-        child: HelixButton(label: 'Não lembrei', fontSize: 20),
+        child: HelixButton(
+          label: 'Não lembrei',
+          fontSize: 20,
+          onPressed: () => _advance(remembered: false),
+        ),
       ),
     ],
   );
 }
 
-class FlashcardsScreen extends StatelessWidget {
+class FlashcardsScreen extends StatefulWidget {
   const FlashcardsScreen({super.key});
+  @override
+  State<FlashcardsScreen> createState() => _FlashcardsScreenState();
+}
+
+class _FlashcardsScreenState extends State<FlashcardsScreen> {
+  void _openCard(String topic) {
+    Navigator.of(context)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => FlashcardScreen(topic: topic),
+          ),
+        )
+        .then((_) {
+          if (mounted) setState(() {});
+        });
+  }
 
   @override
   Widget build(BuildContext context) => HelixCanvas(
+    height: 820,
     children: [
       const _StudyBack(),
       const _TextAt(
@@ -272,23 +444,19 @@ class FlashcardsScreen extends StatelessWidget {
         width: 231,
         text: 'Cartões curtos pra fixar\no que você aprendeu.',
       ),
-      for (var i = 0; i < 6; i++)
+      for (var i = 0; i < helixTopics.length; i++)
         Positioned(
           left: 15,
           top: 121 + i * 72,
           width: 250,
           height: 48,
           child: _FlashcardCategory(
+            title: helixTopics[i].title,
             reversed: i.isOdd,
-            completed: i == 2 || i == 3,
-            textOffset: i == 4
-                ? 2
-                : i == 3
-                ? 2
-                : i == 5
-                ? 1
-                : 0,
-            last: i == 5,
+            completed: FlashcardProgress.isCompleted(helixTopics[i].title),
+            needsReview: FlashcardProgress.needsReview(helixTopics[i].title),
+            onTap: () => _openCard(helixTopics[i].title),
+            last: i == helixTopics.length - 1,
           ),
         ),
     ],
@@ -317,25 +485,106 @@ class AlterationsScreen extends StatelessWidget {
         text: 'Explore o conteúdo e\nescolha por onde começar.',
         color: HelixColors.cream,
       ),
-      for (var i = 0; i < 6; i++)
+      for (var i = 0; i < 5; i++)
         Positioned(
           left: i == 4 ? 15 : 16,
           top: 195 + i * 71,
           width: 252,
           height: 56,
-          child: const _PatternCard(),
+          child: _PatternCard(
+            title: helixTopics
+                .where((topic) => topic.section == 'Síndromes')
+                .elementAt(i)
+                .title,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => TopicDetailScreen(
+                  topic: helixTopics
+                      .where((topic) => topic.section == 'Síndromes')
+                      .elementAt(i),
+                ),
+              ),
+            ),
+          ),
         ),
     ],
   );
 }
 
-/// The provided detail artboard contains only its background and back arrow.
 class DetailScreen extends StatelessWidget {
   const DetailScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const HelixCanvas(children: [_StudyBack()]);
+  Widget build(BuildContext context) => HelixCanvas(
+    height: 760,
+    children: [
+      const Positioned(
+        left: 0,
+        top: 0,
+        width: 283,
+        height: 142,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: HelixColors.darkBlue,
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+          ),
+        ),
+      ),
+      const _StudyBack(),
+      const _TextAt(
+        x: 38,
+        baseline: 48,
+        width: 230,
+        text: 'Aprofundamento',
+        color: HelixColors.cream,
+        align: TextAlign.center,
+      ),
+      const _TextAt(
+        x: 24,
+        baseline: 117,
+        width: 235,
+        text: 'Escolha um conteúdo para explorar.',
+        size: 12,
+        display: false,
+        color: HelixColors.cream,
+        align: TextAlign.center,
+      ),
+      for (var i = 0; i < helixTopics.length; i++)
+        Positioned(
+          left: 16,
+          top: 157 + i * 63,
+          width: 251,
+          height: 52,
+          child: Material(
+            color: HelixColors.blue,
+            borderRadius: BorderRadius.circular(15),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(15),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => TopicDetailScreen(topic: helixTopics[i]),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 13),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: HelixText(
+                        helixTopics[i].title,
+                        size: 14,
+                        color: HelixColors.cream,
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right, color: HelixColors.cream),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 class _StudyBack extends StatelessWidget {
@@ -361,7 +610,6 @@ class _TextAt extends StatelessWidget {
     this.size = 20,
     this.color = HelixColors.ink,
     this.display = true,
-    this.lineHeight,
     this.align = TextAlign.left,
   });
 
@@ -372,7 +620,6 @@ class _TextAt extends StatelessWidget {
   final double size;
   final Color color;
   final bool display;
-  final double? lineHeight;
   final TextAlign align;
 
   @override
@@ -390,55 +637,10 @@ class _TextAt extends StatelessWidget {
           size: size,
           color: color,
           display: display,
-          height: (lineHeight ?? size * 1.15) / size,
+          height: 1.15,
           align: align,
         ),
       ),
-    ),
-  );
-}
-
-class _ConceptHeading extends StatelessWidget {
-  const _ConceptHeading({this.expanded = false});
-
-  final bool expanded;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: false,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Color(0xFF7FAEC7),
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-          ),
-        ),
-        const Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          bottom: 2,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: HelixColors.blue,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-            ),
-          ),
-        ),
-        const _TextAt(x: 15, baseline: 31.5, width: 175, text: 'Lorem ipsum'),
-        Positioned(
-          left: 193.63,
-          top: expanded ? 19.55 : 21.09,
-          width: 12.74,
-          height: 7.36,
-          child: CustomPaint(painter: _ChevronPainter(expanded: expanded)),
-        ),
-      ],
     ),
   );
 }
@@ -472,23 +674,35 @@ class _ResourceTabs extends StatelessWidget {
           ),
         ),
       ),
-      _TextAt(
-        x: 0,
-        baseline: 20,
+      Positioned(
+        left: 0,
+        top: 0,
         width: 110,
-        text: 'Videos',
-        size: 16,
-        align: TextAlign.center,
-        color: HelixColors.ink.withValues(alpha: sites ? .72 : 1),
+        height: 28,
+        child: TextButton(
+          onPressed: () => HelixNav.go(context, 'videos'),
+          child: HelixText(
+            'Videos',
+            size: 16,
+            align: TextAlign.center,
+            color: HelixColors.ink.withValues(alpha: sites ? .72 : 1),
+          ),
+        ),
       ),
-      _TextAt(
-        x: 110,
-        baseline: 20,
+      Positioned(
+        left: 110,
+        top: 0,
         width: 110,
-        text: 'Sites',
-        size: 16,
-        align: TextAlign.center,
-        color: HelixColors.ink.withValues(alpha: sites ? 1 : .72),
+        height: 28,
+        child: TextButton(
+          onPressed: () => HelixNav.go(context, 'sites'),
+          child: HelixText(
+            'Sites',
+            size: 16,
+            align: TextAlign.center,
+            color: HelixColors.ink.withValues(alpha: sites ? 1 : .72),
+          ),
+        ),
       ),
     ],
   );
@@ -508,203 +722,218 @@ class _FlashcardPaper extends StatelessWidget {
   );
 }
 
+class _ResourceTile extends StatelessWidget {
+  const _ResourceTile({
+    required this.title,
+    required this.url,
+    this.description,
+    this.compact = false,
+  });
+  final String title;
+  final String url;
+  final String? description;
+  final bool compact;
+  Future<void> _open(BuildContext context) async {
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível abrir este recurso.')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Material(
+    color: HelixColors.mediumBlue,
+    borderRadius: BorderRadius.circular(compact ? 14 : 16),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(compact ? 14 : 16),
+      onTap: () => _open(context),
+      child: Padding(
+        padding: EdgeInsets.all(compact ? 8 : 7),
+        child: compact
+            ? Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontFamily: 'LilitaOne',
+                            fontSize: 13,
+                            color: HelixColors.cream,
+                          ),
+                        ),
+                        Text(
+                          description ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 8,
+                            color: HelixColors.cream,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.open_in_new,
+                    size: 15,
+                    color: HelixColors.cream,
+                  ),
+                ],
+              )
+            : Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.play_circle_outline,
+                    color: HelixColors.cream,
+                    size: 28,
+                  ),
+                  const SizedBox(height: 5),
+                  Text(
+                    title,
+                    maxLines: 3,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontFamily: 'LilitaOne',
+                      fontSize: 12,
+                      color: HelixColors.cream,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    ),
+  );
+}
+
 class _FlashcardCategory extends StatelessWidget {
   const _FlashcardCategory({
+    required this.title,
     required this.reversed,
     required this.completed,
-    required this.textOffset,
+    required this.needsReview,
+    required this.onTap,
     required this.last,
   });
 
+  final String title;
   final bool reversed;
   final bool completed;
-  final double textOffset;
+  final bool needsReview;
+  final VoidCallback onTap;
   final bool last;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: false,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        Positioned(
-          left: reversed ? 114 : 0,
-          top: 0,
-          width: 136,
-          height: 48,
-          child: const _FlashcardPaper(color: HelixColors.mediumBlue),
-        ),
-        Positioned.fill(
-          child: _FlashcardPaper(
-            color: HelixColors.mediumBlue.withValues(alpha: .7),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Semantics(
+      button: true,
+      enabled: true,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: reversed ? 114 : 0,
+            top: 0,
+            width: 136,
+            height: 48,
+            child: const _FlashcardPaper(color: HelixColors.mediumBlue),
           ),
-        ),
-        Positioned(
-          left: reversed ? 48 : 162,
-          top: 4,
-          width: 40,
-          height: 40,
-          child: const DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: HelixColors.darkBlue,
+          Positioned.fill(
+            child: _FlashcardPaper(
+              color: HelixColors.mediumBlue.withValues(alpha: .7),
             ),
           ),
-        ),
-        _TextAt(
-          x: reversed ? (last ? 126 : 128) : 12,
-          baseline: 31 + textOffset,
-          width: 124,
-          text: 'Lorem ipsum',
-          color: HelixColors.ink.withValues(alpha: completed ? .7 : 1),
-        ),
-        if (completed)
           Positioned(
-            left: reversed ? 53.43 : 167.43,
-            top: 3.18,
-            width: 44.14,
-            height: 32.57,
-            child: const CustomPaint(painter: _CheckPainter()),
+            left: reversed ? 48 : 162,
+            top: 4,
+            width: 40,
+            height: 40,
+            child: const DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: HelixColors.darkBlue,
+              ),
+            ),
           ),
-      ],
+          Positioned(
+            left: reversed ? (last ? 120 : 124) : 8,
+            right: reversed ? 0 : 118,
+            top: 6,
+            bottom: 6,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: HelixText(
+                '${needsReview ? 'Revisar: ' : ''}$title',
+                size: 15,
+                color: HelixColors.ink.withValues(alpha: completed ? .7 : 1),
+              ),
+            ),
+          ),
+          if (completed)
+            Positioned(
+              left: reversed ? 53 : 166,
+              top: 4,
+              width: 38,
+              height: 38,
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(begin: .35, end: 1),
+                duration: const Duration(milliseconds: 280),
+                curve: Curves.easeOutBack,
+                builder: (context, scale, child) =>
+                    Transform.scale(scale: scale, child: child),
+                child: const Icon(
+                  Icons.check_circle,
+                  color: HelixColors.cream,
+                  size: 34,
+                ),
+              ),
+            ),
+        ],
+      ),
     ),
   );
 }
 
 class _PatternCard extends StatelessWidget {
-  const _PatternCard({this.description = false});
+  const _PatternCard({this.title = 'Conteúdo complementar', this.onTap});
 
-  final bool description;
+  final String title;
+  final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    enabled: false,
-    child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.all(Radius.circular(16)),
-            child: CustomPaint(painter: _CardPatternPainter()),
-          ),
-        ),
-        _TextAt(
-          x: 15,
-          baseline: description ? 32.5 : 35,
-          width: 137,
-          text: 'Lorem ipsum',
-        ),
-        if (description) ...[
-          const _TextAt(
-            x: 159,
-            baseline: 15.275,
-            width: 91,
-            text: 'Lorem ipsum\nviverra eget\nnon quisque.',
-            size: 11,
-            lineHeight: 14,
-            display: false,
-            color: HelixColors.cream,
-          ),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap ?? () => HelixNav.go(context, 'detail'),
+    child: Semantics(
+      button: true,
+      enabled: false,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
           const Positioned.fill(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.fromBorderSide(
-                  BorderSide(color: HelixColors.ink, width: .5),
-                ),
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+              child: CustomPaint(painter: _CardPatternPainter()),
             ),
           ),
+          _TextAt(x: 15, baseline: 35, width: 222, text: title, size: 16),
         ],
-      ],
+      ),
     ),
   );
-}
-
-class _ChevronPainter extends CustomPainter {
-  const _ChevronPainter({required this.expanded});
-
-  final bool expanded;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(.71, 0)
-      ..lineTo(6.37, 5.657)
-      ..lineTo(12.03, 0)
-      ..lineTo(13.44, 1.414)
-      ..lineTo(7.78, 7.071)
-      ..quadraticBezierTo(7.07, 7.66, 6.36, 7.071)
-      ..lineTo(.70, 1.414)
-      ..close();
-    canvas.save();
-    canvas.translate(-.70, 0);
-    if (expanded) {
-      canvas.translate(0, 7.36);
-      canvas.scale(1, -1);
-    }
-    canvas.drawPath(path, Paint()..color = Colors.black);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(_ChevronPainter oldDelegate) =>
-      oldDelegate.expanded != expanded;
-}
-
-class _CheckPainter extends CustomPainter {
-  const _CheckPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(15.43, 32.57)
-      ..lineTo(0, 17.13)
-      ..lineTo(3.86, 13.27)
-      ..lineTo(15.43, 24.85)
-      ..lineTo(40.28, 0)
-      ..lineTo(44.14, 3.86)
-      ..close();
-    canvas.drawPath(path, Paint()..color = Colors.black);
-  }
-
-  @override
-  bool shouldRepaint(_CheckPainter oldDelegate) => false;
-}
-
-class _FlipIconPainter extends CustomPainter {
-  const _FlipIconPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final path = Path()
-      ..moveTo(3.45, 4.119)
-      ..cubicTo(4.55, 2.828, 6.17, 2, 8, 2)
-      ..cubicTo(11.32, 2, 14, 4.684, 14, 8)
-      ..lineTo(16, 8)
-      ..cubicTo(16, 3.581, 12.42, 0, 8, 0)
-      ..cubicTo(5.62, 0, 3.49, 1.044, 2.03, 2.694)
-      ..lineTo(0, .666)
-      ..lineTo(0, 6)
-      ..lineTo(5.33, 6)
-      ..close()
-      ..moveTo(12.55, 11.881)
-      ..cubicTo(11.45, 13.172, 9.83, 14, 8, 14)
-      ..cubicTo(4.68, 14, 2, 11.316, 2, 8)
-      ..lineTo(0, 8)
-      ..cubicTo(0, 12.419, 3.58, 16, 8, 16)
-      ..cubicTo(10.38, 16, 12.51, 14.956, 13.97, 13.306)
-      ..lineTo(16, 15.334)
-      ..lineTo(16, 10)
-      ..lineTo(10.67, 10)
-      ..close();
-    canvas.drawPath(path, Paint()..color = HelixColors.ink);
-  }
-
-  @override
-  bool shouldRepaint(_FlipIconPainter oldDelegate) => false;
 }
 
 class _CardPatternPainter extends CustomPainter {

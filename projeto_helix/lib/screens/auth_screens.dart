@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/helix_ui.dart';
 
 /// The opening artwork is exported separately from the original Figma vector.
-/// All controls remain Flutter widgets and intentionally have no actions yet.
+/// Welcome, login and registration flows.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -286,11 +286,8 @@ class _AuthField extends StatelessWidget {
               top: 21,
               height: 20,
               child: TextField(
-                readOnly: true,
-                canRequestFocus: false,
-                enableInteractiveSelection: false,
-                showCursor: false,
-                keyboardType: TextInputType.none,
+                keyboardType: label == 'Email' ? TextInputType.emailAddress : label == 'Nascimento' ? TextInputType.datetime : TextInputType.text,
+                obscureText: label.toLowerCase().contains('senha'),
                 style: const TextStyle(
                   fontFamily: 'Poppins',
                   fontSize: 13,
@@ -345,7 +342,9 @@ class _UnderlinedText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
+    return InkWell(
+      onTap: () => HelixNav.go(context, text.contains('Esqueceu') ? 'reset-password' : 'register'),
+      child: FittedBox(
       fit: BoxFit.scaleDown,
       alignment: Alignment.centerLeft,
       child: Text(
@@ -362,7 +361,7 @@ class _UnderlinedText extends StatelessWidget {
           height: 1.5,
         ),
       ),
-    );
+    ));
   }
 }
 
@@ -378,7 +377,7 @@ class _SocialButton extends StatelessWidget {
       width: 90,
       height: 33,
       child: TextButton(
-        onPressed: null,
+        onPressed: () => HelixNav.go(context, apple ? 'apple-auth' : 'google-auth'),
         style: ButtonStyle(
           padding: const WidgetStatePropertyAll(EdgeInsets.zero),
           backgroundColor: WidgetStatePropertyAll(
